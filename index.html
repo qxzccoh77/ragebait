@@ -1,0 +1,254 @@
+import React, { useState, useEffect } from 'react';
+import { Send, Flame, RefreshCw, ChevronLeft, Zap, Share, ArrowRight, ShieldAlert, Sparkles } from 'lucide-react';
+
+const App = () => {
+  const [screen, setScreen] = useState('home'); 
+  const [inputText, setInputText] = useState('');
+  const [mode, setMode] = useState('Medium');
+  const [style, setStyle] = useState('TikTok Style');
+  const [responses, setResponses] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [isPro, setIsPro] = useState(false);
+
+  const apiKey = ""; 
+
+  const modes = ['Easy', 'Medium', 'Hard'];
+  const styles = ['TikTok Style', 'Chill Style', 'Aggressive Style', 'Dry Style'];
+
+  const generateResponses = async () => {
+    if (!inputText.trim()) return;
+    setLoading(true);
+    setScreen('results');
+
+    const systemPrompt = `You are a "RageBait Bot". Your job is to generate 5 roasts/responses to the user's provided text based on specific modes and styles.
+    
+    CRITICAL: You are allowed and encouraged to use swear words and profanity where appropriate for the style.
+    ${isPro ? "PRO MODE ACTIVE: Make the responses significantly more unhinged, creative, and devastating." : ""}
+
+    MODES (Vocabulary Level):
+    - Easy: Simple words, slang, very basic.
+    - Medium: Average adult vocabulary.
+    - Hard: High-level, academic, sesquipedalian vocabulary designed to make the other person look intellectually inferior.
+
+    STYLES:
+    - TikTok Style: Must include 😭 (sob), 🥀 (dead rose), ✌️ (V/finger), and 💔 (heartbreak) emojis. NO capital letters. Use modern brainrot/slang.
+    - Chill Style: No emojis, no capital letters, very relaxed vibe. Minimalist.
+    - Aggressive Style: Extremely hostile. Use harsh language, heavy swearing, insults, and all caps frequently. Be genuinely mean.
+    - Dry Style: Only one or two words per response. No capital letters. Very dismissive.
+
+    Format the output as a JSON object with a "responses" key containing an array of 5 strings.`;
+
+    const userQuery = `Input text to roast: "${inputText}". Mode: ${mode}. Style: ${style}. Generate 5 absolutely devastating responses.`;
+
+    try {
+      let success = false;
+      let delay = 1000;
+      let result;
+
+      for (let i = 0; i < 5; i++) {
+        try {
+          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: userQuery }] }],
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              generationConfig: { responseMimeType: "application/json" }
+            })
+          });
+          if (!response.ok) throw new Error('API Error');
+          result = await response.json();
+          success = true;
+          break;
+        } catch (e) {
+          await new Promise(resolve => setTimeout(resolve, delay));
+          delay *= 2;
+        }
+      }
+
+      if (success) {
+        const data = JSON.parse(result.candidates[0].content.parts[0].text);
+        setResponses(data.responses || []);
+      } else {
+        setResponses(["failed to cook them... try again later.", "lmao even the ai is dodging this one", "error: your text was too mid to roast", "retry limit reached", "rip"]);
+      }
+    } catch (err) {
+      setResponses(["Something went wrong..."]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#F5F5F7] dark:bg-[#000000] text-[#1D1D1F] dark:text-[#F5F5F7] font-sans selection:bg-[#0071E3] selection:text-white transition-colors duration-500">
+      
+      {/* Universal Apple Navbar */}
+      <nav className="sticky top-0 z-50 w-full backdrop-blur-md bg-white/70 dark:bg-black/70 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="max-w-5xl mx-auto h-12 flex items-center justify-between px-6">
+          <div className="flex items-center gap-2 font-semibold tracking-tight cursor-pointer" onClick={() => {setScreen('home'); setResponses([]);}}>
+            <Flame size={18} className="text-[#FF3B30]" fill="currentColor" />
+            <span>RageBait Bot</span>
+          </div>
+          
+          <button 
+            onClick={() => setIsPro(!isPro)}
+            className={`px-4 py-1 rounded-full text-[11px] font-bold transition-all flex items-center gap-1.5 ${
+              isPro 
+              ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white shadow-lg scale-105' 
+              : 'bg-[#1D1D1F] dark:bg-[#F5F5F7] text-white dark:text-black hover:opacity-80'
+            }`}
+          >
+            {isPro ? <Sparkles size={12} fill="currentColor" /> : null}
+            {isPro ? 'ULTRA ACTIVE' : 'TRY PRO'}
+          </button>
+        </div>
+      </nav>
+
+      <main className="max-w-4xl mx-auto px-6 pt-16 pb-24">
+        
+        {/* Hero Section */}
+        <div className="text-center space-y-4 mb-16 animate-in fade-in slide-in-from-top-4 duration-1000">
+          <h2 className="text-[17px] font-semibold text-[#FF3B30] tracking-wide uppercase">AI-Powered Roasts</h2>
+          <h1 className="text-5xl md:text-7xl font-bold tracking-tight bg-gradient-to-b from-black to-zinc-500 dark:from-white dark:to-zinc-500 bg-clip-text text-transparent">
+            Cook them with style.
+          </h1>
+          <p className="text-xl md:text-2xl text-zinc-500 max-w-2xl mx-auto font-medium italic">
+            "Your digital verbal weapon for online discourse."
+          </p>
+        </div>
+
+        {screen === 'home' ? (
+          <div className="space-y-12 animate-in fade-in duration-700">
+            <div className="relative group">
+              <div className={`absolute -inset-1 rounded-[32px] blur opacity-10 group-focus-within:opacity-25 transition duration-1000 ${isPro ? 'bg-gradient-to-r from-purple-600 to-red-600' : 'bg-gradient-to-r from-[#0071E3] to-[#FF3B30]'}`}></div>
+              <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-8 shadow-sm">
+                <textarea
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  placeholder="Paste their message here..."
+                  className="w-full h-48 bg-transparent border-none text-2xl md:text-3xl font-medium placeholder-zinc-300 dark:placeholder-zinc-700 focus:outline-none resize-none overflow-hidden"
+                />
+                
+                <div className="mt-8 pt-8 border-t border-zinc-100 dark:border-zinc-800 flex flex-col md:flex-row gap-8">
+                  <div className="flex-1 space-y-3">
+                    <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Select Mode</span>
+                    <div className="flex bg-[#F5F5F7] dark:bg-zinc-800 p-1 rounded-xl">
+                      {modes.map(m => (
+                        <button
+                          key={m}
+                          onClick={() => setMode(m)}
+                          className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${
+                            mode === m 
+                            ? 'bg-white dark:bg-zinc-700 shadow-sm text-black dark:text-white' 
+                            : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
+                          }`}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex-1 space-y-3">
+                    <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Select Style</span>
+                    <div className="relative">
+                      <select 
+                        value={style}
+                        onChange={(e) => setStyle(e.target.value)}
+                        className="w-full bg-[#F5F5F7] dark:bg-zinc-800 border-none rounded-xl p-3 text-sm font-semibold focus:ring-2 focus:ring-[#0071E3] appearance-none cursor-pointer"
+                      >
+                        {styles.map(s => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                      <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-40">
+                        <Zap size={14} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-center">
+              <button
+                onClick={generateResponses}
+                disabled={!inputText.trim() || loading}
+                className={`group relative inline-flex items-center justify-center px-10 py-5 font-bold text-white transition-all duration-200 rounded-full focus:outline-none disabled:opacity-50 active:scale-95 ${
+                  isPro ? 'bg-gradient-to-r from-purple-600 to-blue-600 shadow-xl' : 'bg-[#1D1D1F] dark:bg-[#F5F5F7] dark:text-black'
+                }`}
+              >
+                Ragebait Them!! <ArrowRight size={20} className="ml-2 group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <div className="flex items-center justify-between">
+              <button onClick={() => {setScreen('home'); setResponses([]);}} className="flex items-center gap-1 text-[#0071E3] font-medium hover:underline">
+                <ChevronLeft size={20} /> New Roast
+              </button>
+              <div className="flex gap-2">
+                <span className="px-3 py-1 bg-zinc-200 dark:bg-zinc-800 rounded-full text-[10px] font-bold uppercase tracking-tight">{mode}</span>
+                <span className="px-3 py-1 bg-[#FF3B3015] text-[#FF3B30] rounded-full text-[10px] font-bold uppercase tracking-tight">{style}</span>
+                {isPro && <span className="px-3 py-1 bg-purple-500/10 text-purple-600 rounded-full text-[10px] font-bold uppercase tracking-tight">Ultra</span>}
+              </div>
+            </div>
+
+            <div className="grid gap-4">
+              {loading ? (
+                <div className="py-20 flex flex-col items-center gap-4">
+                  <div className={`w-8 h-8 border-2 border-zinc-200 dark:border-zinc-800 rounded-full animate-spin ${isPro ? 'border-t-purple-600' : 'border-t-[#FF3B30]'}`} />
+                  <p className="text-zinc-500 font-medium">Generating toxicity...</p>
+                </div>
+              ) : (
+                responses.map((resp, idx) => (
+                  <div 
+                    key={idx} 
+                    className={`group bg-white dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800 p-8 rounded-3xl hover:shadow-2xl transition-all duration-300 relative ${isPro ? 'hover:border-purple-500/30' : 'hover:border-zinc-300 dark:hover:border-zinc-600'}`}
+                  >
+                    <p className={`text-xl md:text-2xl font-medium leading-relaxed pr-12 ${style === 'Aggressive Style' ? 'uppercase font-black italic' : ''}`}>
+                      {resp}
+                    </p>
+                    <button 
+                      onClick={() => {
+                        const textarea = document.createElement('textarea');
+                        textarea.value = resp;
+                        document.body.appendChild(textarea);
+                        textarea.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(textarea);
+                      }}
+                      className="absolute right-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 bg-zinc-100 dark:bg-zinc-800 p-3 rounded-full text-[#0071E3] hover:bg-[#0071E3] hover:text-white transition-all shadow-sm"
+                    >
+                      <Share size={20} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {!loading && (
+              <div className="flex justify-center pt-8">
+                <button
+                  onClick={generateResponses}
+                  className="flex items-center gap-2 px-12 py-5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white rounded-full font-bold hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all shadow-sm"
+                >
+                  <RefreshCw size={20} /> Generate More
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      <footer className="max-w-5xl mx-auto px-6 py-12 border-t border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-400 space-y-4">
+        <div className="flex items-center gap-2 text-[#FF3B30] font-bold uppercase tracking-tighter">
+          <ShieldAlert size={14} /> Explicit Content Enabled
+        </div>
+        <p>1. RageBait Bot generates unfiltered AI responses. User discretion is advised.</p>
+        <p>Copyright © 2024 RageBait Inc. Part of the Brainrot Ecosystem.</p>
+      </footer>
+    </div>
+  );
+};
+
+export default App;
